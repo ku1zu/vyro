@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VYRO</title>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('vyro-theme')||'dark'}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="account.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute"><symbol id="mark" viewBox="0 0 436 80"><path fill="currentColor" d="M4 8H14L38 60L62 8H72L42 72H34ZM122 8H133L156 39L179 8H190L160 46V72H152V46ZM242 8H284a21 21 0 0 1 3 41.8L309 72H298L277 50H254V42H284a13 13 0 0 0 0-26H242ZM242 16h8v56h-8ZM398 7.5a32.5 32.5 0 1 0 .1 0ZM398 15.5a24.5 24.5 0 1 1-.1 0Z"/></symbol></svg>
+<div class="art" aria-hidden="true"></div>
+<main>
+<div class="top"><a href="index.html" aria-label="VYRO home"><svg width="100" height="19"><use href="#mark"/></svg></a><button id="theme" class="glass" type="button" aria-label="Switch light or dark mode"><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></svg><svg class="moon" viewBox="0 0 24 24"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/></svg></button></div>
+<form id="f" hidden><h1>Dashboard</h1><p id="hello"></p><p id="info"></p>
+<input id="name" aria-label="Display name" maxlength="60" required>
+<button class="glass btn" id="save">Save name</button>
+<button class="main btn" type="button" id="out">Log out</button></form>
+<p id="msg" role="status">Checking your session…</p></main>
+<script type="module">
+const $=id=>document.getElementById(id),say=t=>$('msg').textContent=t,go=()=>location.replace('login.html#login');
+$('theme').onclick=()=>{const d=document.documentElement,t=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=t;try{localStorage.setItem('vyro-theme',t)}catch(e){}};
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+try{const a=await import('./auth.js'),user=await a.currentUser();
+ if(!user||!user.emailVerified)go();else{
+  a.watch(u=>{if(!u)go()});$('f').hidden=false;say('');
+  const greet=n=>$('hello').textContent='Welcome, '+n+'.';
+  greet(user.displayName||'Creator');$('info').textContent=user.email;
+  $('out').onclick=async()=>{$('out').disabled=true;say('Logging out…');try{await a.logOut()}catch(e){say(a.friendly(e));$('out').disabled=false}};
+  $('f').onsubmit=async e=>{e.preventDefault();const n=$('name').value.trim();if(!n)return say('Please enter a name.');$('save').disabled=true;try{await a.saveName(user,n);greet(n);say('Saved.')}catch(x){say(a.friendly(x))}$('save').disabled=false};
+  $('save').disabled=true;
+  try{const p=await a.profile(user);$('name').value=p.displayName;greet(p.displayName);$('info').textContent=p.email+' · joined '+p.createdAt.toDate().toLocaleDateString();$('save').disabled=false}catch(x){console.error(x);say(a.friendly(x))}
+ }}catch(e){console.error(e);say('Can’t reach the server. Refresh to try again.')}
+</script></body></html>
